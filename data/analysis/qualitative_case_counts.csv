@@ -1,0 +1,7 @@
+case_type,n
+all_preserved,42
+all_failed,25
+correct_context_harmed,8
+incorrect_context_improved,4
+correct_context_improved,2
+incorrect_context_harmed,2
