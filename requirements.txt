@@ -1,4 +1,13 @@
 pandas>=2.0
+numpy
 requests>=2.28
-openpyxl>=3.1   # lets pandas read the HADQAET .xlsx files
+openpyxl>=3.1
 jupyter
+torch
+transformers
+datasets
+accelerate
+scikit-learn
+scipy
+statsmodels
+matplotlib

@@ -1,40 +1,39 @@
 Does Chinese internet slang cause more emotion loss in Chinese→English machine translation, and does giving the translator slang definitions reduce that loss?
 
-## Repo layout
+# Evaluating Emotion Preservation in Chinese Internet Slang with Context-Aware Machine Translation
+By Katherine Huynh and Cierra Jagan
+DATASCI 266 
+Fall 2026
 
-notebooks/
-  01_download_data.ipynb: downloads all datasets and saves tidy copies
-data/ : created by the notebook
-  raw/: files exactly as downloaded
-  processed/ : clean CSV / JSON to be used by later notebooks
+## Research questions
+
+**RQ1**: Do slang posts lose their emotion more often than similar non-slang posts? (Slang posts vs. matched non-slang partners (standard translation))
+**RQ2**: Do correct slang definitions in the prompt reduce that loss? (Correct definitions vs. standard translation (same slang posts) )
+**RQ3**: Do wrong definitions make it worse? (Wrong definitions vs. standard translation (same slang posts) )
 
 
-## Getting the data
+## Pipeline
 
-Run notebooks/01_download_data.ipynb top to bottom. It downloads:
+SMP2020-EWECT "usual" posts
+CHEER slang lookup
+83 matched pairs per split (validation and test)
+English translations
+Emotion classification
+Results
 
-| Dataset | What it is | 
-|---|---|
-| SMP2020-EWECT | ~48k Weibo posts, 6 emotion labels |
-| HADQAET | 5,538 Weibo posts + Google MT + human emotion-preservation error annotations |
-| CHEER | 1,127 Chinese internet buzzwords with definitions and example posts |
+## Notebooks
 
-Outputs in data/processed/:
-
-- smp2020_ewect.csv: post_id, subset, split, orig_id, text, label
-- hadqaet_annotated.csv: source, MT, emotion_labels, error_types, error_severity, smp_post_id
-- hadqaet_keywords.csv, hadqaet_post_edits.csv
-- cheer_lexicon.csv: buzzword, definition, description, n_examples, n_chars
-- cheer_examples.json: buzzword → list of example posts
-
-The data/ folder is not committed!
-
-## Setup
-
-pip install -r requirements.txt
-
-## References
-
-- Qian et al. (2023). Evaluation of Chinese-English Machine Translation of Emotion-Loaded Microblog Texts. EAMT.
-- Huang et al. (2025). Can Large Language Models Understand Internet Buzzwords Through User-Generated Content. ACL.
-- SMP2020-EWECT: The Evaluation of Weibo Emotion Classification Technology, SMP 2020 (HIT-SCIR).
+ Notebook, what it does & main outputs 
+- `01_download_data`: Downloads SMP2020-EWECT, HADQAET and CHEER, & saves clean copies. Ouputs `data/raw/`, `data/processed/`
+- `02_split_usual`: Splits the "usual" subset, detects slang (CHEER), makes matched pairs. Ouputs `usual_splits.csv`, `rq1_matched_*.csv` 
+- `03_qwen_translation_baseline`: Baseline Qwen translations. Outputs `baseline_translation/` 
+- `03a_qwen_prompt_comparison`: Blind tests to choose the prompt & glossary placement. Ouputs  `baseline_prompt_comparison/` 
+- `03c_qwen_translation_definitions`: Correct & incorrect definition translations. Ouputs  `context_aware_translation/`, `incorrect_definition_translation/` 
+- `04_mBERT_emotion_classifier`: Baseline mBERT classifier (SMP Chinese + GoEmotions English). Ouputs `models/mbert_emotion_6class/` 
+- `04b_mBERT_emotion_classifier_rebalanced`: mBERT with rebalanced "neutral" training. Ouputs `models/mbert_emotion_6class_rebalanced/` 
+- `04c_xlmr_emotion_classifier_rebalanced`: XLM-R on rebalanced data. Ouputs `models/xlmr_emotion_6class_rebalanced/` 
+- `5_mBERT_classification_and_evaluation`: Scores translations with baseline mBERT. Ouputs `results/*_mbert_predictions.csv` 
+- `05b_classifier_diagnostic_final`: Tests all three classifiers on HADQAET human translations. Ouputs `results/classifier_diagnostic_*.csv` 
+- `05c_xlmr_classification_and_evaluation`: Scores all translations with the final XLM-R. Ouputs `results_xlmr_v1/` 
+- `6_Final_Analysis`: Metrics, McNemar tests, emotion & conditional analysis, and examples. Ouputs `analysis/*.csv`
+- `6b_Final_Analysis_Plots` | Report figures. Ouputs `analysis/figures/` 
